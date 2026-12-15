@@ -82,3 +82,8 @@ tc_add_component(tc_assets "${TC_COMPONENTS}/assets")
 target_link_libraries(tc_assets PUBLIC tc_config)
 
 tc_add_test(test_asset_store tc_assets)
+
+tc_add_component(tc_config_store "${TC_COMPONENTS}/config_store")
+target_link_libraries(tc_config_store PUBLIC tc_config tc_assets)
+
+tc_add_test(test_config_store tc_config_store)
