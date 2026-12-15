@@ -1,0 +1,11 @@
+menu "Task companion"
+
+config TC_BRINGUP
+    bool "Bring-up screen (raw IMU, tilt sector, touch log)"
+    default y
+
+config TC_SELFTEST
+    bool "Run the on-device leak and quota self-test at boot"
+    default n
+
+endmenu
