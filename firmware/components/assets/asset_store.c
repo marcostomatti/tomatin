@@ -171,7 +171,10 @@ static int gc_round(const char *dir, const tc_config_t *const *keep, size_t keep
     struct dirent *e;
     while (found < GC_BATCH && (e = readdir(d)) != NULL) {
         if (is_garbage(e->d_name, keep, keep_count)) {
-            snprintf(names[found++], NAME_LEN + 1, "%s", e->d_name);
+            /* is_garbage only accepts names exactly NAME_LEN long. */
+            memcpy(names[found], e->d_name, NAME_LEN);
+            names[found][NAME_LEN] = '\0';
+            found++;
         }
     }
     closedir(d);
