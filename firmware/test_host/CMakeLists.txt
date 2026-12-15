@@ -62,3 +62,4 @@ endfunction()
 
 tc_add_test(test_vec3 tc_core)
 tc_add_test(test_face_detector tc_core)
+tc_add_test(test_tilt tc_core)
