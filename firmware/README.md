@@ -8,7 +8,14 @@ and the board's hardware in [docs/hardware.md](../docs/hardware.md).
 
 ## Toolchain
 
-ESP-IDF v6.1.1, target `esp32s3`. Install it once:
+ESP-IDF v6.1.1, target `esp32s3`.
+
+**Windows:** install ESP-IDF v6.1.1 with Espressif's Windows installer, as the
+[Windows setup guide](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/windows-setup.html)
+describes, and run the commands below from the ESP-IDF PowerShell or Command
+Prompt it adds. Skip the macOS/Linux steps.
+
+**macOS and Linux:** install it once:
 
 ```bash
 mkdir -p ~/esp && git clone -b v6.1.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
@@ -36,12 +43,30 @@ resolved in `dependencies.lock`. yyjson 0.13.0 is vendored in
 cd firmware && idf.py set-target esp32s3 && idf.py build
 ```
 
-Find the board's serial port with `ls /dev/cu.*` (it shows up as
-`cu.wchusbserial…` or `cu.usbmodem…`), then:
+Find the board's serial port, then flash and open the serial monitor:
+
+| OS | Where the port shows up | Example |
+|---|---|---|
+| Windows | Device Manager → Ports (COM & LPT) | `COM5` |
+| Linux | `ls /dev/ttyACM* /dev/ttyUSB*` | `/dev/ttyACM0` |
+| macOS | `ls /dev/cu.*` | `/dev/cu.wchusbserial<ID>` |
 
 ```bash
-cd firmware && idf.py -p /dev/cu.wchusbserial<ID> flash monitor
+cd firmware && idf.py -p <PORT> flash monitor
 ```
+
+To flash prebuilt images without the build tree, `idf.py build` prints the
+`esptool` command and the offsets (`build/flash_args`). Run that command with
+the four images: bootloader at `0x0`, partition table at `0x8000`, app at
+`0x10000` and `storage.bin` at `0x410000`.
+
+**Known issue on macOS:** with Apple's built-in driver (port `cu.usbmodem…`),
+the board's CH343P USB chip can fail every upload at
+`Uploading stub flasher...` with `Failed to write to target RAM (result was
+0107: Checksum error)`, on any cable, port or baud rate. Reading from the board
+still works. Flash from Windows or Linux instead, or install WCH's macOS driver
+(port `cu.wchusbserial…`). A failed attempt with `--no-stub` can erase the
+bootloader; the ROM loader stays reachable, so the next good flash recovers it.
 
 `flash` also writes the `storage` partition from `data/`, so the device boots
 with `data/config/active.json`.
@@ -60,13 +85,14 @@ with `data/config/active.json`.
 
 ## Host tests and coverage
 
-The pure-logic components build and run on the Mac with Unity from ESP-IDF:
+The pure-logic components build and run on a desktop machine with Unity from
+ESP-IDF (set `IDF_PATH`, or install ESP-IDF in `~/esp/esp-idf`):
 
 ```bash
 cmake -S firmware/test_host -B build/host && cmake --build build/host && ctest --test-dir build/host --output-on-failure
 ```
 
-Line coverage (target 80% or more):
+Line coverage (target 80% or more; the script uses `xcrun`, so macOS only):
 
 ```bash
 bash firmware/test_host/coverage.sh
@@ -125,7 +151,7 @@ Schema summary (version 1; the full rules are in the spec):
 | `mode` | `standalone`, `tethered` | `standalone` |
 | `faces` | 1 to 20 of `{ id, label, action }`; `action` is `{ "type": "timer", "duration_s": 1..86400 }` | required |
 | `home_face` | a face `id` | required |
-| `input` | `tilt_threshold_deg` 5–45 (15), `tilt_dwell_ms` 100–5000 (500), `sector_offset_deg` 0–359 (0), `sector_mirror` (false), `arming_ms` 500–10000 (2000), `long_press_ms` 300–5000 (1000), `face_window_deg` 10–30 (25), `face_settle_ms` 100–2000 (300) | all optional |
+| `input` | `tilt_threshold_deg` 5–35 (15), `tilt_dwell_ms` 100–5000 (500), `sector_offset_deg` 0–359 (0), `sector_mirror` (false), `arming_ms` 500–10000 (2000), `long_press_ms` 300–5000 (1000), `face_window_deg` 10–30 (25), `face_settle_ms` 100–2000 (300) | all optional |
 | `alarm` | `idle_timeout_s` 5–600 (20), `challenge: { type: safe \| simon \| choice, rounds: 1..10 }` | `simon`, 3 rounds |
 | `assets` | up to 16 of `{ id, sha256, size ≤ 131072 }` | none |
 | `screens` | `idle`, `preset`, `running`, `ringing`, `challenge`: up to 24 widgets each | empty |

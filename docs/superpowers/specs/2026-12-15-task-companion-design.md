@@ -18,7 +18,7 @@ has been going.
 The device is set by its physical position. Laying it on a face shows that
 face's preset (for example "25 min timer"), and standing it back up starts it.
 
-It will later connect to TESSA, the user's personal assistant app. For now it
+It will later connect to TESSA, a separate personal-assistant app. For now it
 is a standalone project, but everything the user sees and does is driven by
 a config, so an app can reshape it later. **A config-driven engine is a hard
 requirement.** If the screens, faces and alarm behaviour could not be changed
