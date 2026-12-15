@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "faces": [
+    { "id": "home", "label": "o" },
+    { "id": "f1", "label": "1", "action": { "type": "timer", "duration_s": 1500 } }
+  ],
+  "home_face": "home",
+  "input": { "tilt_threshold_deg": 15, "tilt_dwell_ms": 500, "sector_offset_deg": 0,
+             "arming_ms": 2000, "long_press_ms": 1000 },
+  "alarm": {
+    "idle_timeout_s": 20,
+    "challenge": { "type": "simon", "rounds": 3 }
+  },
+  "assets": [
+    { "id": "bg1", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "size": 115212 }
+  ],
+  "screens": {
+    "idle": [
+      { "widget": "image", "asset": "bg1", "x": 120, "y": 120, "w": 240, "h": 240 },
+      { "widget": "clock", "x": 120, "y": 100 },
+      { "widget": "label", "text": "Ready", "x": 120, "y": 150 }
+    ],
+    "ringing": [
+      { "widget": "label", "text": "{alarm.since}", "font": "large", "x": 120, "y": 110 },
+      { "widget": "label", "text": "hold to stop", "x": 120, "y": 160 }
+    ],
+    "challenge": [
+      { "widget": "challenge", "x": 0, "y": 0, "w": 240, "h": 240 }
+    ]
+  }
+}

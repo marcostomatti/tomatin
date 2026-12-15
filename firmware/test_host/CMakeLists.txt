@@ -67,3 +67,13 @@ tc_add_test(test_face_view tc_core)
 tc_add_test(test_still tc_core)
 tc_add_test(test_calib_map tc_core)
 tc_add_test(test_binding tc_core)
+
+# yyjson: vendored, compiled without our -Werror (upstream code), reader only.
+add_library(tc_yyjson STATIC "${TC_COMPONENTS}/yyjson/yyjson.c")
+target_include_directories(tc_yyjson PUBLIC "${TC_COMPONENTS}/yyjson")
+target_compile_definitions(tc_yyjson PUBLIC YYJSON_DISABLE_WRITER=1 YYJSON_DISABLE_UTILS=1)
+
+tc_add_component(tc_config "${TC_COMPONENTS}/config")
+target_link_libraries(tc_config PUBLIC tc_core tc_yyjson)
+
+tc_add_test(test_config_parse tc_config)

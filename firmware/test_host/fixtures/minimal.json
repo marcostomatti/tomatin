@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "faces": [
+    { "id": "home", "label": "o" },
+    { "id": "f1", "label": "25", "action": { "type": "timer", "duration_s": 1500 } }
+  ],
+  "home_face": "home"
+}
