@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=6.1"
+  lvgl/lvgl: "~9.6.0"
+  espressif/esp_lvgl_port: "~2.9.3"
+  joltwallet/littlefs: "~1.23.4"
