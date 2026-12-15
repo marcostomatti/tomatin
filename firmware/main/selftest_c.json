@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "faces": [ { "id": "home", "label": "o" } ],
+  "home_face": "home",
+  "screens": { "idle": [ { "widget": "label", "text": "self-test", "x": 120, "y": 120 } ] }
+}

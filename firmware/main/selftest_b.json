@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "faces": [
+    { "id": "home", "label": "o" },
+    { "id": "t25", "label": "25", "action": { "type": "timer", "duration_s": 1500 } }
+  ],
+  "home_face": "home",
+  "assets": [ { "id": "bg", "sha256": "__SHA__", "size": 115212 } ],
+  "screens": {
+    "idle": [
+      { "widget": "image", "asset": "bg", "x": 120, "y": 120, "w": 240, "h": 240 },
+      { "widget": "clock", "font": "large", "x": 120, "y": 110 },
+      { "widget": "label", "text": "{face.label}", "x": 120, "y": 160 }
+    ],
+    "preset": [
+      { "widget": "label", "text": "{preset.label}", "font": "large", "x": 120, "y": 100 },
+      { "widget": "label", "text": "{preset.duration}", "x": 120, "y": 150 }
+    ],
+    "running": [
+      { "widget": "arc", "x": 120, "y": 120, "w": 200, "h": 200 },
+      { "widget": "label", "text": "{timer.remaining}", "font": "large", "x": 120, "y": 120 }
+    ],
+    "ringing": [
+      { "widget": "label", "text": "{alarm.since}", "font": "large", "x": 120, "y": 110 },
+      { "widget": "label", "text": "hold to stop", "font": "small", "x": 120, "y": 160 }
+    ],
+    "challenge": [
+      { "widget": "sector_ring", "x": 120, "y": 120, "w": 236, "h": 236 },
+      { "widget": "challenge", "x": 120, "y": 120, "w": 170, "h": 170 }
+    ]
+  }
+}

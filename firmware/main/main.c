@@ -2,6 +2,7 @@
 #include "boot.h"
 #include "bringup_task.h"
 #include "engine.h"
+#include "selftest.h"
 #include "sdkconfig.h"
 #include "esp_err.h"
 #include "esp_log.h"
@@ -20,7 +21,11 @@ void app_main(void) {
 #else
     static tc_boot_t boot;
     ESP_ERROR_CHECK(tc_boot(disp, &boot));
+#if CONFIG_TC_SELFTEST
+    tc_selftest_run(&boot); /* instead of the engine loop */
+#else
     ESP_ERROR_CHECK(tc_engine_start(&boot));
+#endif
 #endif
     ESP_LOGI(TAG, "display up");
 }
