@@ -1,1 +1,8 @@
-idf_component_register(SRCS "main.c" "bringup_task.c" INCLUDE_DIRS "." REQUIRES board ui core esp_timer)
+idf_component_register(
+    SRCS "main.c" "bringup_task.c" "boot.c" "engine.c" "engine_values.c"
+    INCLUDE_DIRS "."
+    REQUIRES board ui core config config_store assets esp_timer nvs_flash littlefs esp_lvgl_port
+    EMBED_TXTFILES "default_config.json")
+
+# The storage partition is flashed with data/ (config/active.json) by idf.py flash.
+littlefs_create_partition_image(storage ../data FLASH_IN_PROJECT)

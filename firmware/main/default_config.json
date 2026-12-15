@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "faces": [
+    { "id": "home", "label": "o" },
+    { "id": "t5",  "label": "5",  "action": { "type": "timer", "duration_s": 300 } },
+    { "id": "t10", "label": "10", "action": { "type": "timer", "duration_s": 600 } },
+    { "id": "t15", "label": "15", "action": { "type": "timer", "duration_s": 900 } },
+    { "id": "t25", "label": "25", "action": { "type": "timer", "duration_s": 1500 } },
+    { "id": "t45", "label": "45", "action": { "type": "timer", "duration_s": 2700 } }
+  ],
+  "home_face": "home",
+  "input": {
+    "tilt_threshold_deg": 15,
+    "tilt_dwell_ms": 500,
+    "sector_offset_deg": 0,
+    "sector_mirror": false,
+    "arming_ms": 2000,
+    "long_press_ms": 1000
+  },
+  "screens": {
+    "idle": [
+      { "widget": "sector_ring", "x": 120, "y": 120, "w": 236, "h": 236, "color": "#2FA4FF" },
+      { "widget": "clock", "font": "large", "x": 120, "y": 110 },
+      { "widget": "label", "text": "{face.label}", "font": "small", "x": 120, "y": 160, "color": "#9A9A9A" }
+    ],
+    "preset": [
+      { "widget": "label", "text": "{preset.label}", "font": "large", "x": 120, "y": 100 },
+      { "widget": "label", "text": "{preset.duration}", "font": "medium", "x": 120, "y": 150, "color": "#9A9A9A" }
+    ]
+  }
+}

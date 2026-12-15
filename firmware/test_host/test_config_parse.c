@@ -176,6 +176,20 @@ void test_max_widgets_accepted(void) {
     tc_config_free(cfg);
 }
 
+void test_default_config_parses(void) {
+    size_t len = 0;
+    char *json = read_file("../main/default_config.json", &len);
+    tc_config_error_t err = {0};
+    tc_config_t *cfg = tc_config_parse(json, len, &err);
+    free(json);
+    TEST_ASSERT_NOT_NULL_MESSAGE(cfg, err.message);
+    TEST_ASSERT_EQUAL_UINT8(6, cfg->face_count);
+    TEST_ASSERT_EQUAL_UINT32(2700, cfg->faces[5].action.duration_s);
+    TEST_ASSERT_EQUAL_INT(TC_W_SECTOR_RING, cfg->screens[TC_SCREEN_IDLE].widgets[0].type);
+    TEST_ASSERT_EQUAL_UINT8(2, cfg->screens[TC_SCREEN_PRESET].count);
+    tc_config_free(cfg);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_minimal_config_gets_defaults);
@@ -186,5 +200,6 @@ int main(void) {
     RUN_TEST(test_too_many_faces_rejected);
     RUN_TEST(test_oversize_input_rejected);
     RUN_TEST(test_max_widgets_accepted);
+    RUN_TEST(test_default_config_parses);
     return UNITY_END();
 }

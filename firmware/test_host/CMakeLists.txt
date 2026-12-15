@@ -87,3 +87,10 @@ tc_add_component(tc_config_store "${TC_COMPONENTS}/config_store")
 target_link_libraries(tc_config_store PUBLIC tc_config tc_assets)
 
 tc_add_test(test_config_store tc_config_store)
+
+# The engine's value provider is plain C in main/.
+add_library(tc_engine_values STATIC "${TC_COMPONENTS}/../main/engine_values.c")
+target_include_directories(tc_engine_values PUBLIC "${TC_COMPONENTS}/../main")
+target_compile_options(tc_engine_values PRIVATE ${TC_WARNINGS})
+target_link_libraries(tc_engine_values PUBLIC tc_config)
+tc_add_test(test_engine_values tc_engine_values)
