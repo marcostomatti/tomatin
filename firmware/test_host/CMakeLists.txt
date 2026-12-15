@@ -77,3 +77,8 @@ tc_add_component(tc_config "${TC_COMPONENTS}/config")
 target_link_libraries(tc_config PUBLIC tc_core tc_yyjson)
 
 tc_add_test(test_config_parse tc_config)
+
+tc_add_component(tc_assets "${TC_COMPONENTS}/assets")
+target_link_libraries(tc_assets PUBLIC tc_config)
+
+tc_add_test(test_asset_store tc_assets)
