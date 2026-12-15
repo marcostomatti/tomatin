@@ -10,6 +10,8 @@
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
 #include "selftest.h"
+/* The image cache size is not public in LVGL 9.6; pinned by ~9.6.0. */
+#include "src/lvgl_private.h"
 #include "ui/screen_manager.h"
 
 static const char *TAG = "selftest";
@@ -146,4 +148,9 @@ void st_clear(void) {
         lv_refr_now(NULL);
         lvgl_port_unlock();
     }
+}
+
+size_t st_image_cache_used(void) {
+    lv_cache_t *cache = LV_GLOBAL_DEFAULT()->img_cache;
+    return (cache != NULL) ? lv_cache_get_size(cache, NULL) : 0;
 }

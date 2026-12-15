@@ -129,6 +129,15 @@ void test_rejection_table(void) {
     expect_reject_str("[]", "$");
 }
 
+void test_tilt_threshold_must_stay_below_home_exit(void) {
+    expect_reject_str(DOC(FACES_OK, ",\"input\":{\"tilt_threshold_deg\":36}"), "input.tilt_threshold_deg");
+    const char *ok = DOC(FACES_OK, ",\"input\":{\"tilt_threshold_deg\":35}");
+    tc_config_error_t err = {0};
+    tc_config_t *cfg = tc_config_parse(ok, strlen(ok), &err);
+    TEST_ASSERT_NOT_NULL_MESSAGE(cfg, err.message);
+    tc_config_free(cfg);
+}
+
 void test_too_many_widgets_rejected(void) {
     char json[4096];
     int n = snprintf(json, sizeof json, "{\"schema_version\":1,\"faces\":" FACES_OK
@@ -196,6 +205,7 @@ int main(void) {
     RUN_TEST(test_full_config_parses);
     RUN_TEST(test_color_is_parsed);
     RUN_TEST(test_rejection_table);
+    RUN_TEST(test_tilt_threshold_must_stay_below_home_exit);
     RUN_TEST(test_too_many_widgets_rejected);
     RUN_TEST(test_too_many_faces_rejected);
     RUN_TEST(test_oversize_input_rejected);

@@ -4,12 +4,14 @@
 
 #include "board/calib_nvs.h"
 #include "board/imu.h"
+#include "core/calib_map.h"
 #include "core/still.h"
 #include "core/vec3.h"
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "ui/screen_manager.h"
 
 static const char *TAG = "calib";
 
@@ -27,6 +29,7 @@ static void show_screen(void) {
     if (!lvgl_port_lock(0)) {
         return;
     }
+    tc_ui_clear(); /* destroy the shown config screen through its owner */
     s_screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(s_screen, lv_color_black(), 0);
     s_title = lv_label_create(s_screen);
@@ -36,7 +39,17 @@ static void show_screen(void) {
     s_progress = lv_label_create(s_screen);
     lv_obj_set_style_text_color(s_progress, lv_color_hex(0x9A9A9A), 0);
     lv_obj_align(s_progress, LV_ALIGN_CENTER, 0, 20);
-    lv_screen_load_anim(s_screen, LV_SCREEN_LOAD_ANIM_NONE, 0, 0, true);
+    lv_screen_load(s_screen); /* no auto-delete: the blank screen is not ours */
+    lvgl_port_unlock();
+}
+
+static void delete_screen(void) {
+    if (!lvgl_port_lock(0)) {
+        return;
+    }
+    tc_ui_clear(); /* loads the blank screen, so s_screen is no longer active */
+    lv_obj_delete(s_screen);
+    s_screen = s_title = s_progress = NULL;
     lvgl_port_unlock();
 }
 
@@ -93,23 +106,6 @@ static tc_vec3_t wait_still(void) {
     }
 }
 
-/* Adds or replaces the record for `id`; returns the new count. */
-static size_t upsert(tc_calib_record_t *records, size_t count, const char *id, tc_vec3_t gravity) {
-    for (size_t i = 0; i < count; i++) {
-        if (strncmp(records[i].id, id, TC_FACE_ID_LEN) == 0) {
-            records[i].gravity = gravity;
-            return count;
-        }
-    }
-    if (count >= TC_MAX_FACES) {
-        return count;
-    }
-    tc_calib_record_t r = {.gravity = gravity};
-    strncpy(r.id, id, TC_FACE_ID_LEN - 1);
-    records[count] = r;
-    return count + 1;
-}
-
 static const tc_vec3_t *find(const tc_calib_record_t *records, size_t count, const char *id) {
     for (size_t i = 0; i < count; i++) {
         if (strncmp(records[i].id, id, TC_FACE_ID_LEN) == 0) {
@@ -125,6 +121,10 @@ void ui_calib_run(const tc_config_t *cfg, size_t start_index) {
     if (calib_nvs_load(records, TC_MAX_FACES, &count) != ESP_OK) {
         count = 0;
     }
+    char ids[TC_MAX_FACES][TC_FACE_ID_LEN];
+    for (uint8_t i = 0; i < cfg->face_count; i++) {
+        memcpy(ids[i], cfg->faces[i].id, TC_FACE_ID_LEN);
+    }
     show_screen();
     for (size_t i = start_index; i < cfg->face_count; i++) {
         show_face(cfg, i);
@@ -135,11 +135,16 @@ void ui_calib_run(const tc_config_t *cfg, size_t start_index) {
         }
         wait_moved_off(prev != NULL ? &prev_copy : NULL);
         const tc_vec3_t g = tc_vec3_normalize(wait_still());
-        count = upsert(records, count, cfg->faces[i].id, g);
+        const size_t before = count;
+        count = tc_calib_merge(records, count, ids, cfg->face_count, cfg->faces[i].id, g);
+        if (count < before) {
+            ESP_LOGI(TAG, "dropped %u calibration record(s) for faces not in this config", (unsigned)(before - count));
+        }
         if (calib_nvs_save(records, count) != ESP_OK) {
             ESP_LOGE(TAG, "saving calibration failed after face %s", cfg->faces[i].id);
         }
         ESP_LOGI(TAG, "face %s = (%.2f, %.2f, %.2f)", cfg->faces[i].id, (double)g.x, (double)g.y, (double)g.z);
         flash();
     }
+    delete_screen();
 }

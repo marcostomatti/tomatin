@@ -28,5 +28,7 @@ tc_asset_err_t st_put_image(tc_boot_t *b, uint8_t *buf, uint16_t rgb565, char sh
 bool st_apply(tc_boot_t *b, const char *tpl_start, const char *tpl_end, const char *sha);
 /* Shows screen id of b->cfg and renders it at once. */
 void st_show(tc_boot_t *b, tc_screen_id_t id);
+/* Bytes held by LVGL's image cache; 0 once no screen shows an image. */
+size_t st_image_cache_used(void);
 /* Destroys the shown screen. */
 void st_clear(void);

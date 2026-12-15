@@ -9,6 +9,10 @@
 #define TC_TILT_SECTORS 5
 /* From LATCHED, the tilt must drop this far below the threshold to re-arm. */
 #define TC_TILT_RELEVEL_BAND_DEG 5.0f
+/* Beyond this the device is changing face, not tilting: the home face is held
+ * up to here (tc_face_step_hold), and a tilt threshold must stay well below. */
+#define TC_TILT_MAX_DEG 40.0f
+#define TC_TILT_THRESHOLD_MAX_DEG 35.0f
 
 typedef struct {
     int sectors;

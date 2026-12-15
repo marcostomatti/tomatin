@@ -27,5 +27,10 @@ tc_face_state_t tc_face_state_initial(void);
 
 /* Returns the next state. The stable face changes only after the nearest face
  * (or TC_FACE_NONE) has been the same for settle_ms. */
+/* Like tc_face_step, but while hold_face is the stable face it stays stable
+ * until gravity is more than hold_exit_deg from it (a tilt, not a face change).
+ * Entering hold_face still needs window_deg. */
+tc_face_state_t tc_face_step_hold(tc_face_state_t s, const tc_face_calib_t *c, tc_vec3_t accel, uint32_t now_ms,
+                                  float window_deg, uint32_t settle_ms, int hold_face, float hold_exit_deg);
 tc_face_state_t tc_face_step(tc_face_state_t s, const tc_face_calib_t *c, tc_vec3_t accel,
                              uint32_t now_ms, float window_deg, uint32_t settle_ms);

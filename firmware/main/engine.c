@@ -17,7 +17,6 @@ static const char *TAG = "engine";
 #define LOOP_PERIOD_MS 20 /* 50 Hz */
 #define REFRESH_PERIOD_MS 1000
 #define RECALIBRATE_HOLD_MS 3000
-#define MAX_TILT_DEG 50.0f
 #define TASK_STACK 8192
 #define TASK_PRIORITY 4
 
@@ -121,7 +120,8 @@ static void check_recalibrate(engine_t *e, uint32_t now) {
 static void step(engine_t *e, tc_vec3_t accel, uint32_t now) {
     const tc_input_cfg_t *in = &e->b->cfg->input;
     const int before = e->face.stable;
-    e->face = tc_face_step(e->face, &e->b->calib, accel, now, in->face_window_deg, in->face_settle_ms);
+    e->face = tc_face_step_hold(e->face, &e->b->calib, accel, now, in->face_window_deg, in->face_settle_ms,
+                                e->b->cfg->home_face, TC_TILT_MAX_DEG);
     if (e->face.stable != before) {
         on_face_changed(e, e->face.stable, now);
     }
@@ -154,7 +154,7 @@ esp_err_t tc_engine_start(tc_boot_t *b) {
     s_engine = (engine_t){
         .b = b,
         .tilt = {.sectors = TC_TILT_SECTORS, .threshold_deg = in->tilt_threshold_deg, .dwell_ms = in->tilt_dwell_ms,
-                 .offset_deg = in->sector_offset_deg, .mirror = in->sector_mirror, .max_tilt_deg = MAX_TILT_DEG},
+                 .offset_deg = in->sector_offset_deg, .mirror = in->sector_mirror, .max_tilt_deg = TC_TILT_MAX_DEG},
         .face = tc_face_state_initial(),
         .tilt_state = tc_tilt_state_initial(),
         .values = {.cfg = b->cfg, .face = -1, .preset = -1},

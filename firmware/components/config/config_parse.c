@@ -4,6 +4,7 @@
 
 #include "config/config_model.h"
 #include "config_internal.h"
+#include "core/tilt.h"
 
 #define MAX_TIMER_S 86400u
 #define ID_MAX_CHARS (TC_ID_LEN - 1)
@@ -89,7 +90,7 @@ static bool parse_input(yyjson_val *root, tc_input_cfg_t *in, tc_config_error_t 
     if (!cfg_optional_obj(o, "input", err)) {
         return false;
     }
-    return cfg_get_float(o, "tilt_threshold_deg", "input.tilt_threshold_deg", 5, 45, 15, &in->tilt_threshold_deg, err) &&
+    return cfg_get_float(o, "tilt_threshold_deg", "input.tilt_threshold_deg", 5, TC_TILT_THRESHOLD_MAX_DEG, 15, &in->tilt_threshold_deg, err) &&
            cfg_get_uint(o, "tilt_dwell_ms", "input.tilt_dwell_ms", false, 100, 5000, 500, &in->tilt_dwell_ms, err) &&
            cfg_get_float(o, "sector_offset_deg", "input.sector_offset_deg", 0, 359, 0, &in->sector_offset_deg, err) &&
            cfg_get_bool(o, "sector_mirror", "input.sector_mirror", false, &in->sector_mirror, err) &&

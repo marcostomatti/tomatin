@@ -25,6 +25,16 @@ typedef struct {
     char sha_y[TC_SHA256_HEX_LEN + 1];
 } st_ctx_t;
 
+/* The image cache must be empty once no screen shows an image: a cache that
+ * keeps entries would sit in both baseline and final measurements unseen. */
+static bool cache_empty(const char *test) {
+    const size_t used = st_image_cache_used();
+    if (used != 0) {
+        printf("%s: image cache still holds %u bytes after clear\n", test, (unsigned)used);
+    }
+    return used == 0;
+}
+
 static void show_every_screen(tc_boot_t *b) {
     for (int id = 0; id < TC_SCREEN_COUNT; id++) {
         st_show(b, (tc_screen_id_t)id);
@@ -37,12 +47,13 @@ static bool test_screen_soak(st_ctx_t *c) {
               st_apply(c->b, st_a_start, st_a_end, c->sha_x);
     show_every_screen(c->b); /* warm-up: fonts, image decoder, caches */
     st_clear();
+    ok = ok && cache_empty("screen_soak warm-up");
     const st_mem_t base = st_measure();
     for (int round = 0; ok && round < SCREEN_SOAK_ROUNDS; round++) {
         show_every_screen(c->b);
     }
     st_clear();
-    return st_report("screen_soak", base, st_measure(), false, ok);
+    return st_report("screen_soak", base, st_measure(), false, ok && cache_empty("screen_soak"));
 }
 
 static bool apply_and_show(st_ctx_t *c, bool use_a) {
@@ -62,7 +73,7 @@ static bool test_config_soak(st_ctx_t *c) {
         ok = apply_and_show(c, true) && apply_and_show(c, false);
     }
     st_clear();
-    return st_report("config_soak", base, st_measure(), true, ok);
+    return st_report("config_soak", base, st_measure(), true, ok && cache_empty("config_soak"));
 }
 
 static bool apply_c(st_ctx_t *c) {

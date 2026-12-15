@@ -35,10 +35,15 @@ void test_opposite_face_not_visible(void) {
     TEST_ASSERT_FALSE(v.screen_visible);
 }
 
+/* The accelerometer reads the up vector, so its raw screen angle points at the
+ * raised edge. Tuning p for tilt selection (a tilt toward edge k selects k)
+ * adds 180 degrees, so p maps a reading to the lowered edge. Content top
+ * belongs at the raised edge, opposite the edge p selects. */
 void test_rotation_points_content_uphill(void) {
+    p.offset_deg = 180.0f; /* tuned: raw raised-edge angle 90 selects edge 270 */
     const tc_vec3_t face = {0.0f, 0.894f, 0.447f};
     tc_face_view_t v = tc_face_view(HOME, face, &p, VISIBLE_MAX_DEG);
-    TEST_ASSERT_FLOAT_WITHIN(0.5f, tc_tilt_screen_angle_deg(HOME, face, &p), v.rotation_deg);
+    TEST_ASSERT_FLOAT_WITHIN(0.5f, 270.0f, tc_tilt_screen_angle_deg(HOME, face, &p));
     TEST_ASSERT_FLOAT_WITHIN(0.5f, 90.0f, v.rotation_deg);
 }
 

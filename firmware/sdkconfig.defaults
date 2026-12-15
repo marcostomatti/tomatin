@@ -26,3 +26,6 @@ CONFIG_LV_FONT_MONTSERRAT_40=y
 
 # boot and the calibration flow run on the main task.
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# Decode file images into RAM (PSRAM above 16 KB) while shown, so they go
+# through the image cache that tc_screen_destroy drops.
+CONFIG_LV_BIN_DECODER_RAM_LOAD=y
