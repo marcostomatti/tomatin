@@ -93,8 +93,10 @@ health reads (activity, releases, security advisories):
 
 **Picked: A, ESP-IDF v6.1.x with LVGL 9.6.** The user chose it. The
 device's defining features (latched alarm, wake on motion, BLE and Wi-Fi to
-a host) sit close to the hardware, and ESP-IDF ships its MQTT client and BLE
-stack in the SDK, so there are fewer third-party parts to vet. Waveshare's
+a host) sit close to the hardware, and ESP-IDF ships its BLE stack in the
+SDK. (Correction, 2026-12-15: in v6.1.1 the MQTT client is no longer
+in-tree; it is the registry component `espressif/mqtt`, vetted at step 5.)
+Waveshare's
 own demos pin Arduino core 2.0.12 and LVGL 8.3, which predate fixes for
 high and critical advisories in the Arduino core; they are read as a pin
 reference only.
@@ -366,8 +368,9 @@ the config or alongside it.
 **Tests, from step 2 on:**
 
 - **Screen soak:** switch between all screens of a config many times (for
-  example 500). Free internal RAM, free PSRAM and LVGL's own memory monitor
-  must return to their starting values within a small tolerance.
+  example 500). Free internal RAM and free PSRAM must return to their
+  starting values within a small tolerance. LVGL is set to allocate from
+  the system heap, so these two figures include its memory.
 - **Config soak:** alternate between two configs with different screens and
   assets. The same RAM check applies, and filesystem free space must return
   to its starting value.
@@ -394,11 +397,24 @@ stage checks this (level shifter, or power the LEDs below 5 V).
 
 ### Dependencies
 
-Vetted on 2026-12-15: ESP-IDF v6.1.x, LVGL 9.6. To vet before the plan uses
-them: a GC9A01 panel driver, a CST816S touch driver, a QMI8658 driver (or a
-small own driver; it is plain I2C), a filesystem component (LittleFS or
-SPIFFS), and the JSON parser (cJSON; whether it is still in-tree in ESP-IDF
-v6 is to be checked). The user runs every install.
+Vetted on 2026-12-15 (health reads in the session; the user runs every
+install):
+
+| Need | Pick | Why |
+|---|---|---|
+| SDK | ESP-IDF v6.1.1 | Approach A |
+| GUI | `lvgl/lvgl` 9.6.0 | Approach A |
+| LVGL glue | `espressif/esp_lvgl_port` 2.9.3 | From `espressif/esp-bsp`: 247 commits by 32 people a year, no advisories |
+| Display | `espressif/esp_lcd_gc9a01` 2.0.4 | Same repo |
+| Touch | `espressif/esp_lcd_touch_cst816s` 1.1.2 | Same repo |
+| Filesystem | `joltwallet/littlefs` 1.23.4 | MIT, 12 releases a year, no advisories; top person 81% |
+| JSON | `yyjson` 0.13.0, vendored (2 files) | MIT, fuzzed, active; both advisories fixed or in the pool allocator, which is not used. A parsed document is one allocation, freed in one call |
+| IMU | Own QMI8658 driver | A few I2C registers; no candidate needed |
+
+Set aside: cJSON. Its latest release (1.7.19, Sep 2025) has open CVEs with
+no fixed version, among them uncontrolled recursion on untrusted input,
+which matters for configs pushed by a host; upstream merged 1 PR in 90
+days. ESP-IDF v6.1.1 no longer carries it in-tree either.
 
 ### Testing
 
