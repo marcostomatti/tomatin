@@ -61,7 +61,14 @@ Touch and motion share one I2C bus: SDA GPIO6, SCL GPIO7.
   partial draw buffer in SRAM plus PSRAM for assets fits comfortably.
 - **Charge current defaults to 1 A** (ISET resistor R15 = 160 kΩ). A small
   battery should not take 1 A: either pick a cell rated for it, or change R15.
-  This decision belongs to the battery stage.
+  The ETA6098 is a switch-mode charger, so 1 A charging wastes little heat.
+- **Battery choice: EEMB 103450, 3.7 V 1850 mAh LiPo.** Its datasheet allows
+  1850 mA charge (1C) and 1 A continuous discharge (2 A peak), so the 1 A
+  default (about 0.54C) stays and R15 is not changed. Before connecting it,
+  match the cell's red and black wires to the + and − marks on the BAT pads,
+  and confirm the cell has its own protection board, because the charger does
+  not cut off a deeply discharged cell. With a battery connected the board is
+  always on, so a real off needs a switch on the battery's + wire.
 
 ## GPIO map
 
@@ -90,5 +97,7 @@ ESP-IDF driver or is simple I2C/SPI.
 
 1. The 3.3 V regulator: the wiki names an ME6217 LDO, Rev3 an MP1605 buck.
    Look for the MP1605 and its inductor near the USB-C connector.
-2. The charger marking (ETA6098 vs ETA6096) and the value of R15.
+2. ~~The charger marking and the value of R15.~~ Checked on a VER2 board,
+   2026-12-22: the chip reads ETA6098, and the resistor on its pin 8 (ISET)
+   measures 157 kΩ in circuit, which matches 160 kΩ, so the default is 1 A.
 3. Deep-sleep current, measured with a battery once one is chosen.
